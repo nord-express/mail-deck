@@ -1823,6 +1823,43 @@
       out.consoleClean = window.__errors.length === 0 || window.__errors;
     }
 
+    // nine mailboxes with nothing unread
+    if (scenario === 'caught') {
+      const list = $('list');
+      const boxes = () => [...list.querySelectorAll('.boxes .acc')];
+      const keys = () => boxes().map(e => e.dataset.key);
+      out.title = $('title').textContent;
+      out.sub = $('sub').textContent;
+      out.names = boxes().map(e => e.querySelector('.addr').textContent);
+      out.order = keys();
+      const [a, b, c] = boxes().map(e => e.getBoundingClientRect());
+      out.columns = a.top === b.top && b.left > a.right - 1 && c.top >= a.bottom;
+      out.letters = boxes().every(e => e.querySelector('.letter')?.textContent === e.dataset.key[0].toUpperCase());
+      const acts = () => getComputedStyle(boxes()[0].querySelector('.head-acts')).opacity;
+      out.rest = acts();
+      boxes()[0].querySelector('.head-acts button').focus();
+      await wait(250);
+      out.focused = acts();
+      out.buttons = [...boxes()[0].querySelectorAll('.head-acts button')].map(label);
+      // the third dragged onto the left half of the second: between the first two
+      const drag = (el, type, x, y) => el.dispatchEvent(new DragEvent(type, {bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: new DataTransfer()}));
+      const over = boxes()[1];
+      const y = b.bottom - 4;
+      drag(boxes()[2], 'dragstart', c.left + 9, c.top + 9);
+      drag(over, 'dragover', b.right - 9, y);
+      out.after = over.classList.contains('drop-after');
+      drag(over, 'dragover', b.left + 9, y);
+      out.before = over.classList.contains('drop-before');
+      drag(over, 'drop', b.left + 9, y);
+      await wait(50);
+      out.moved = keys();
+      const from = window.__sent.length;
+      boxes()[0].click();
+      await wait(50);
+      out.opened = JSON.stringify(window.__sent.slice(from)).includes('/mail/u/0/');
+      out.consoleClean = window.__errors.length === 0;
+    }
+
     if (scenario === 'narrow') {
       // a side panel 320px wide: the mailbox line keeps its buttons whole and its address
       // readable, the reader's bar stays inside

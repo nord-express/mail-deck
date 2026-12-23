@@ -10,6 +10,9 @@ Mail Deck 1.8.6 shows new Gmail mail within seconds of its arrival instead of wi
 **New**
 - **New Gmail mail at once.** While you use the computer Mail Deck looks at your Gmail inboxes every 5 seconds, and every 30 seconds while you don't; the icon, the panel and the notification follow as soon as one of them changes. Mail you read or delete elsewhere leaves as fast. A mail that came is shown without waiting for the answers of your other accounts and services. When Gmail refuses to answer, it is asked less often. "Checking" in the settings → "Show new Gmail mail at once" turns it off; the other mail services are checked as often as "Check for new mail every" says, as before.
 
+**Changed**
+- With no unread mail the panel is calmer and a third shorter: "All caught up" is its title, four mailboxes and more stand in two columns, each by its name with the domain under it, and copy, Google Meet and open show on the one you point at. A mailbox without a Google picture has its letter.
+
 ## 1.8.5
 
 Mail Deck 1.8.5 finds the right sign-in code in more mail, and lists the mail of the site you're on once.

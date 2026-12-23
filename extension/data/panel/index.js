@@ -281,15 +281,16 @@ const afterLoad = (img, src) => {
   return img;
 };
 
-// the account's own picture when Google has one (core/avatars.js finds it), the coloured dot otherwise
-const mark = email => {
+// the account's own picture when Google has one (core/avatars.js finds it), the coloured dot
+// otherwise, or what stands in for it (none)
+const mark = (email, none = () => h('span', {class: 'dot'})) => {
   const url = state.avatars[email]?.url;
   return url ? afterLoad(h('img', {
     class: 'me',
     alt: '',
     referrerPolicy: 'no-referrer',
-    onerror: ev => ev.target.replaceWith(h('span', {class: 'dot'}))
-  }), url) : h('span', {class: 'dot'});
+    onerror: ev => ev.target.replaceWith(none())
+  }), url) : none();
 };
 // The registrable part of a host, what its owner bought: news.binance.com -> binance.com,
 // mail.example.co.uk -> example.co.uk, www.bmw.de -> bmw.de. A two-part public suffix is a
@@ -1388,9 +1389,10 @@ const renderBar = objs => {
   const total = objs.reduce((p, o) => p + o.xml.fullcount, 0);
   const busy = objs.filter(o => o.xml.fullcount).length;
   const mail = objs.length > 0 || state.booting;
-  // all caught up: the bar says it in its one line, the list keeps its room for the mailboxes
-  $('sub').replaceChildren(!objs.length ? '' :
-    total ? (busy === 1 ? t('summaryOne', total) : t('summaryMany', total, busy)) : h('span', {class: 'ok'}, icon('done'), t('caughtUp')));
+  // all caught up: that is the title, in one line, and the list keeps its room for the mailboxes
+  const done = objs.length > 0 && !total;
+  $('title').replaceChildren(...done ? [h('span', {class: 'ok'}, icon('done')), t('caughtUp')] : [t('inbox')]);
+  $('sub').replaceChildren(!total ? '' : busy === 1 ? t('summaryOne', total) : t('summaryMany', total, busy));
   $('tools').replaceChildren(...[
     mail && showAI() && btn('sparkle', t('assistant'), () => openAssist(), 'assist-btn', 'A'),
     btn('refresh', t('checkMail'), ev => {
@@ -1942,9 +1944,11 @@ const openServices = () => {
     window.close();
   }
 };
-// every mailbox is empty: a way into each of them (the bar above says there is no unread mail)
-const caughtUp = objs => h('div', {class: 'caught-up'},
-  h('div', {class: 'accounts'}, objs.map(o => h('div', {
+// Every mailbox is empty: a way into each of them (the bar above says there is no unread mail).
+// Four and more stand in two columns where the panel is wide enough. A line shows who it is and
+// nothing else until the pointer or the keys are on it.
+const caughtUp = objs => h('div', {class: 'caught-up' + (objs.length > 3 ? ' many' : '')},
+  h('div', {class: 'boxes'}, objs.map(o => h('div', {
     'class': 'acc',
     'style': `--c:${o.color}`,
     'data-key': accountName(o),
@@ -1953,13 +1957,19 @@ const caughtUp = objs => h('div', {class: 'caught-up'},
     'onclick': () => openUrl(o.xml.link)
   },
     h('span', {class: 'grip', ...tipped(t('drag'), 'Alt+↑/↓')}, icon('grip')),
-    mark(o.xml.title),
-    h('span', {class: 'addr'}, accountName(o)),
-    copyBtn(o.xml.title),
-    !serviceOf(o) && btn('meet', t('newMeeting'), () => openUrl(meetUrl(o)), 'meet'),
-    h('button', {class: 'go', type: 'button'}, t('open'), icon('open'))
+    mark(o.xml.title, () => h('span', {'class': 'me letter', 'aria-hidden': 'true'}, o.xml.title.slice(0, 1).toUpperCase())),
+    addrParts(accountName(o)),
+    h('span', {class: 'head-acts'},
+      copyBtn(o.xml.title),
+      !serviceOf(o) && btn('meet', t('newMeeting'), () => openUrl(meetUrl(o)), 'meet'),
+      btn('open', openInbox(o), () => openUrl(o.xml.link)))
   )))
 );
+// an address with its name first and what follows it (@gmail.com, a label) quieter
+const addrParts = name => {
+  const at = name.indexOf('@');
+  return h('span', {class: 'addr'}, h('b', {}, at > 0 ? name.slice(0, at) : name), at > 0 && h('span', {class: 'at'}, name.slice(at)));
+};
 // addresses seen here before that are not signed in now: a click signs one back in
 const forget = email => chrome.storage.local.get({accounts: {}}, prefs => {
   prefs.accounts[email] = {...prefs.accounts[email], signedOutHidden: true};
@@ -2166,7 +2176,10 @@ const renderList = objs => {
     }
     ev.preventDefault();
     const r = el.getBoundingClientRect();
-    const before = ev.clientY < r.top + Math.min(r.height / 2, 24);
+    // side by side in two columns, one under the other otherwise
+    const columns = el.closest('.boxes') && getComputedStyle(el.parentNode).gridTemplateColumns.includes(' ');
+    const before = columns ? (ev.clientX < r.left + r.width / 2) !== (document.documentElement.dir === 'rtl') :
+      ev.clientY < r.top + Math.min(r.height / 2, 24);
     if (!el.classList.contains(before ? 'drop-before' : 'drop-after')) {
       list.querySelectorAll('.drop-before, .drop-after').forEach(e => e.classList.remove('drop-before', 'drop-after'));
       el.classList.add(before ? 'drop-before' : 'drop-after');

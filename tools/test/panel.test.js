@@ -468,6 +468,17 @@ const checks = {
         toast: T('unsubscribeSent') + ' · ' + T('doneArchive') + ': 1', undo: true}),
     'nothing goes wrong unseen': r.consoleClean === true
   }),
+  caught: r => ({
+    'nothing unread: the title says it, with no line under it': r.title === T('caughtUp') && r.sub === '',
+    'every mailbox by its whole address, a letter where Google has no picture, in two columns': r.names?.length === 9 &&
+      JSON.stringify(r.names) === JSON.stringify(r.order) && r.letters && r.columns,
+    'copy, Meet and open wait for the pointer or the keys': r.rest === '0' && r.focused === '1' &&
+      JSON.stringify(r.buttons) === JSON.stringify([T('copyAddress'), T('newMeeting'), T('openInbox')]),
+    'in two columns a mailbox is dragged before or after by the side it is over': r.after && r.before &&
+      JSON.stringify(r.moved) === JSON.stringify([r.order[0], r.order[2], r.order[1], ...r.order.slice(3)]),
+    'a click opens the mailbox': r.opened,
+    'nothing goes wrong unseen (caught up)': r.consoleClean === true
+  }),
   narrow: r => ({
     'a 320px side panel: the mailbox line keeps whole buttons, without copy and Meet, and a readable address':
       r.width === 320 && JSON.stringify(r.buttons) === '["readAll:32","archive:32","open:32"]' && r.addr >= 60,
@@ -483,7 +494,7 @@ const checks = {
 server.listen(0, '127.0.0.1', async () => {
   const {port} = server.address();
   let failed = 0;
-  for (const [scenario, query, frame] of [['main', ''], ['speed', ''], ['services', '&s=services'], ['wide', '&wide=1'], ['keys', ''], ['narrow', '&side', 320],
+  for (const [scenario, query, frame] of [['main', ''], ['speed', ''], ['services', '&s=services'], ['wide', '&wide=1'], ['keys', ''], ['narrow', '&side', 320], ['caught', '&s=nine'],
     ['files', ''], ['codes', '&s=codes'], ['advance', '&advance=1'], ['readnext', '&read=1'], ['seen', '&badge=new'],
     ['site', '&s=site&url=' + encodeURIComponent('https://github.com/login?return_to=%2Fsettings')],
     ['ux', ''], ['acting', '&ai=on&read=1'], ['boot', '&boot=1'], ['pin', '&pinned=0'], ['cats', ''], ['catsearch', '&cats=search'], ['catsai', '&ai=on'], ['saved', '&saved=1'], ['rate', '&rate=due'], ['ai', '&ai=on'], ['aiassist', '&ai=on'], ['aitools', '&ai=on'], ['aiauto', '&ai=on&summary=auto'], ['aioff', '&ai=off'], ['aisetup', '&ai=off'], ['ainone', '&ai=off&buttons=0'], ['aireal', '&ai=real'], ['reliable', ''], ['privacy', '&s=privacy'], ['privacyask', '&s=privacy&ask=1']].filter(([name]) => !process.env.ONLY || process.env.ONLY.split(',').includes(name))) {

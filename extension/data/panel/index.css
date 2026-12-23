@@ -84,17 +84,25 @@ h1 {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sub .ok {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ok);
-  font-weight: var(--fw-medium);
+.sub:empty {
+  display: none;
 }
-.sub .ok svg {
+/* all caught up: a tick before the title */
+h1 .ok {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-inline-end: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  color: var(--ok);
+  vertical-align: 0;
+}
+h1 .ok svg {
   width: 14px;
   height: 14px;
-  stroke-width: 2.4;
+  stroke-width: 2.6;
 }
 /* the panel's own bar is shorter than the reader's: the list gets the room. Its title starts
    where the mailboxes' dots and the senders' pictures do (26px); the chips, the search and the
@@ -103,9 +111,6 @@ h1 {
   min-height: 52px;
   padding-block: 10px 8px;
   padding-inline: 26px 14px;
-}
-.caught-up {
-  padding-top: 4px;
 }
 .tools {
   display: flex;
@@ -751,6 +756,113 @@ h1 {
 }
 .acc .meet + .go {
   margin-inline-start: 0;
+}
+
+/* the mailboxes with nothing unread: who each is, on the panel itself, without lines or a card */
+.caught-up {
+  padding-top: 2px;
+}
+.boxes {
+  display: grid;
+  gap: 2px;
+}
+.boxes .acc {
+  min-width: 0;
+  height: 46px;
+  gap: 12px;
+  padding-inline: 14px 8px;
+  border: 0;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  transition: background .12s;
+}
+.boxes .acc:hover,
+.boxes .acc:focus-within {
+  background: var(--card);
+}
+.boxes .addr b {
+  font-weight: var(--fw-medium);
+}
+.boxes .at {
+  /* the @ stays before the domain in a panel that runs right to left */
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: var(--faint);
+  font-weight: var(--fw-regular);
+}
+/* the address tells whose it is: the picture needs no ring here */
+.boxes .acc .me {
+  width: 28px;
+  height: 28px;
+  box-shadow: none;
+}
+.boxes .acc .letter {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c, var(--faint)) 20%, var(--paper));
+  color: color-mix(in srgb, var(--c, var(--faint)) 70%, var(--ink));
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+.boxes .head-acts {
+  background: linear-gradient(to right, transparent, var(--card) 22px);
+}
+[dir="rtl"] .boxes .head-acts {
+  background: linear-gradient(to left, transparent, var(--card) 22px);
+}
+.boxes .acc:hover .head-acts,
+.boxes .acc:focus-visible .head-acts,
+.boxes .head-acts:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.boxes .icon-btn.copy {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border-radius: var(--r-md);
+  color: var(--muted);
+}
+.boxes .icon-btn.copy svg {
+  width: 17px;
+  height: 17px;
+}
+.boxes .icon-btn.copy.copied {
+  color: var(--ok);
+}
+@media (min-width: 480px) {
+  .many .boxes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .many .boxes .acc {
+    height: 54px;
+  }
+  .many .boxes .acc .me {
+    width: 32px;
+    height: 32px;
+  }
+  .many .boxes .addr b,
+  .many .boxes .at {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.35;
+  }
+  .many .boxes .at {
+    font-size: var(--fs-sm);
+  }
+  .many .boxes .acc.drop-before {
+    box-shadow: inset 2px 0 0 var(--focus);
+  }
+  .many .boxes .acc.drop-after {
+    box-shadow: inset -2px 0 0 var(--focus);
+  }
+  [dir="rtl"] .many .boxes .acc.drop-before {
+    box-shadow: inset -2px 0 0 var(--focus);
+  }
+  [dir="rtl"] .many .boxes .acc.drop-after {
+    box-shadow: inset 2px 0 0 var(--focus);
+  }
 }
 
 /* reader: a large card that slides over the list */
@@ -3132,6 +3244,18 @@ button.cite:hover {
    Last in the file, so that they win over the rules above. */
 /* a narrow side panel keeps the actions and drops what only explains them */
 @media (max-width: 440px) {
+  /* "all caught up" beside the buttons: smaller, on two lines where a language needs them */
+  h1:has(.ok) {
+    display: flex;
+    align-items: center;
+    font-size: var(--fs-lg);
+    line-height: 1.2;
+    white-space: normal;
+  }
+  h1 .ok {
+    flex: none;
+    margin-inline-end: 8px;
+  }
   .reader-bar .pos,
   .reader-bar .prev,
   .reader-bar .next,
