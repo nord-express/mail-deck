@@ -1,11 +1,12 @@
-/* global gmail */
+/* global gmail, pulse */
 const ids = new Set();
 
 const exit = () => {
   clearTimeout(exit.id);
   console.info('%c[offscreen iframe]', 'color:#ff9900', 'exit request', ids.size);
   exit.id = setTimeout(() => {
-    if (ids.size === 0) {
+    // the watch of the feeds keeps the document (pulse.js)
+    if (ids.size === 0 && !pulse.on) {
       chrome.runtime.sendMessage({
         method: 'exit-offscreen'
       });
@@ -79,7 +80,13 @@ chrome.runtime.onMessage.addListener(({request, method}, sender, response) => {
     request.id = id;
     ids.add(id);
 
-    if (request.cmd === 'play') {
+    if (request.cmd === 'watch') {
+      pulse.watch(request.feeds, request.every);
+      response(true);
+      ids.delete(request.id);
+      exit();
+    }
+    else if (request.cmd === 'play') {
       play(request).then(() => response(true), e => response({
         error: e.message
       }));

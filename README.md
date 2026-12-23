@@ -25,7 +25,7 @@ Gmail, Yahoo Mail, AOL Mail, Proton Mail, Yandex Mail and Mail.ru. Read, archive
 ## Features
 
 - **All your inboxes at once.** Gmail and, once you turn them on, Yahoo Mail, AOL Mail, Proton Mail, Yandex Mail and Mail.ru. Each mailbox gets its own colour and its unread count, and a Google account its own picture too. The chips at the top narrow the list to one inbox.
-- **Fast.** Every mailbox is checked at the same time, a Gmail message is fetched while you point at it, and the panel opens again without asking any mail service anything.
+- **Fast.** New Gmail mail shows within seconds of its arrival. Every mailbox is checked at the same time, a Gmail message is fetched while you point at it, and the panel opens again without asking any mail service anything.
 - **Read in place.** Click a message to read it in the panel: a Gmail conversation whole, attachments included, and mail from Yahoo, AOL, Yandex and Mail.ru too. Proton mail opens on Proton's site. <kbd>J</kbd> and <kbd>K</kbd> go to the next and previous message without going back to the list.
 - **Mail from this site.** Open the panel on a web page and that site's unread mail is at the top, from every inbox, with its sign-in code ready to copy. [More below](#mail-from-this-site).
 - **Attachments in plain sight.** A Gmail message's files show on its line before you open it, each with a coloured tag of its kind (PDF, sheet, picture…); a click opens the file without the mail. The open message lists them under the sender, with Download.

@@ -1,6 +1,6 @@
 # Mail Deck: privacy policy
 
-Last updated: 2026-11-03
+Last updated: 2026-12-23
 
 Mail Deck has no servers, no analytics and no tracking. Nothing it reads leaves your browser except the requests it sends to the mail services themselves: to Google for Gmail, and to each other mail service you turn on. If you turn on the AI assistant with your ChatGPT plan or your own key from an AI provider, the mail it works on also goes to that provider, as described below; with a model on your own computer, it stays there.
 
@@ -12,6 +12,7 @@ Mail Deck has no servers, no analytics and no tracking. Nothing it reads leaves 
 - **Gmail search.** When the panel opens, Mail Deck asks Gmail's own search on `mail.google.com` for the unread mail of each inbox, to show which mail is starred and the mail past the 20 the feed lists. When you type in the panel's search field, that query goes to the same search of each of your inboxes.
 - **Account pictures.** About once a week Mail Deck loads each signed-in account's Gmail page from `mail.google.com` to find that account's own picture, which the panel then shows from Google's image server (`lh3.googleusercontent.com`).
 - **Gmail's action token.** To mark mail as read, archive, delete or report spam, Mail Deck reads the `GMAIL_AT` cookie that Gmail sets for `mail.google.com` and sends it back to `mail.google.com` with the action, the same way the Gmail web page does.
+- **How often it looks.** If "Show new Gmail mail at once" is on in settings (it is by default), Mail Deck asks `mail.google.com` for the unread mail of your signed-in Gmail accounts every 5 seconds while you use the computer and every 30 seconds while you don't. Chrome tells it only whether the computer is in use, not what you do. Nothing is sent anywhere else.
 - **Gmail tab requests.** If "Check when Gmail tabs or the network change" is on in settings (it is by default), Mail Deck notices when a Gmail tab sends a request to `mail.google.com` so it can refresh the unread count. It does not read, block or change those requests.
 
 ## Other mail services

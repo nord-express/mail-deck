@@ -128,6 +128,12 @@
     "opt_checking": {
         "message": "Denetim"
     },
+    "opt_instant": {
+        "message": "Yeni Gmail postalarını anında göster"
+    },
+    "opt_instantText": {
+        "message": "Bilgisayarı kullanırken Gmail’e 5 saniyede bir, kullanmazken 30 saniyede bir bakar."
+    },
     "opt_period": {
         "message": "Yeni posta denetleme sıklığı"
     },

@@ -2,6 +2,8 @@
 
 // Every setting this page shows, with the background's defaults
 const DEFAULTS = {
+  // new Gmail mail within seconds, whatever the period (core/live.js)
+  'instant': true,
   'period': 120,
   'initialPeriod': 3,
   'network.watch': true,

@@ -25,7 +25,7 @@ offscreen.ready = () => {
           await chrome.offscreen.createDocument({
             url: '/core/offscreen/index.html',
             reasons: ['AUDIO_PLAYBACK', 'DOM_SCRAPING', ...(clipboard ? ['CLIPBOARD'] : [])],
-            justification: 'parse a command, play alert or copy a sign-in code'
+            justification: 'watch the mail feeds for new mail, parse a command, play alert or copy a sign-in code'
           });
         }
       }

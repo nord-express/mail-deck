@@ -128,6 +128,12 @@
     "opt_checking": {
         "message": "الفحص"
     },
+    "opt_instant": {
+        "message": "عرض بريد Gmail الجديد فورًا"
+    },
+    "opt_instantText": {
+        "message": "يتفقد Gmail كل 5 ثوانٍ أثناء استخدامك الكمبيوتر، وكل 30 ثانية عندما لا تستخدمه."
+    },
     "opt_period": {
         "message": "التحقق من البريد الجديد كل"
     },

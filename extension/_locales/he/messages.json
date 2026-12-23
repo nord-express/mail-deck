@@ -128,6 +128,12 @@
     "opt_checking": {
         "message": "בדיקה"
     },
+    "opt_instant": {
+        "message": "להציג דואר חדש מ-Gmail מיד"
+    },
+    "opt_instantText": {
+        "message": "בודק את Gmail כל 5 שניות כשמשתמשים במחשב, וכל 30 שניות כשלא."
+    },
     "opt_period": {
         "message": "בדיקת דואר חדש כל"
     },

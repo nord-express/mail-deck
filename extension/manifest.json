@@ -2,7 +2,7 @@
   "name": "Mail Deck",
   "description": "__MSG_appDescription__",
   "author": "Nord Express",
-  "version": "1.8.5",
+  "version": "1.8.6",
   "manifest_version": 3,
   "default_locale": "en",
   "permissions": [
@@ -91,6 +91,7 @@
       "/core/check.js",
       "/core/repeater.js",
       "/core/watch.js",
+      "/core/live.js",
       "/core/remind.js",
       "/core/avatars.js",
       "/worker.js"

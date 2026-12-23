@@ -54,7 +54,8 @@ class Feed {
     this.#timeout = timeout;
     this.#isPrivate = isPrivate;
   }
-  execute(signal, duplicated = () => false) {
+  // given: what the feed has just said (core/offscreen/pulse.js), read without asking Gmail again
+  execute(signal, duplicated = () => false, given) {
     const isPrivate = this.#isPrivate;
 
     // Sometimes id is wrong in the feed structure!
@@ -80,11 +81,12 @@ class Feed {
     const id = setTimeout(() => controller.abort('TIMEOUT'), this.#timeout);
     const href = this.href + '?rand=' + Math.round(Math.random() * 10000000);
     // the feed's own controller: it carries the check's abort and the timeout both
-    return fetch(href, {
+    const answer = given === undefined ? fetch(href, {
       method: 'GET',
       cache: 'no-store',
       signal: controller.signal
-    }).then(async r => {
+    }) : Promise.resolve({ok: true, status: 200, url: this.href, text: async () => given});
+    return answer.then(async r => {
       // Gmail refuses the account: it needs its password again, or nobody is signed in
       if (r.status === 401) {
         clearTimeout(id);

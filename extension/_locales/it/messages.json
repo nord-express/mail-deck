@@ -128,6 +128,12 @@
   "opt_checking": {
     "message": "Controllo"
   },
+  "opt_instant": {
+    "message": "Mostra subito la nuova posta di Gmail"
+  },
+  "opt_instantText": {
+    "message": "Guarda Gmail ogni 5 secondi mentre usi il computer, ogni 30 secondi quando non lo usi."
+  },
   "opt_period": {
     "message": "Controlla la posta ogni"
   },

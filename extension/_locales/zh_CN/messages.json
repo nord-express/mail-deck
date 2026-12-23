@@ -128,6 +128,12 @@
     "opt_checking": {
         "message": "检查"
     },
+    "opt_instant": {
+        "message": "立即显示 Gmail 新邮件"
+    },
+    "opt_instantText": {
+        "message": "使用电脑时每 5 秒查看一次 Gmail，不使用时每 30 秒查看一次。"
+    },
     "opt_period": {
         "message": "检查新邮件的间隔"
     },

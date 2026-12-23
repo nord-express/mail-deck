@@ -128,6 +128,12 @@
   "opt_checking": {
     "message": "Vérification"
   },
+  "opt_instant": {
+    "message": "Afficher aussitôt les nouveaux messages Gmail"
+  },
+  "opt_instantText": {
+    "message": "Consulte Gmail toutes les 5 secondes quand vous utilisez l’ordinateur, toutes les 30 secondes sinon."
+  },
   "opt_period": {
     "message": "Vérifier les nouveaux messages toutes les"
   },

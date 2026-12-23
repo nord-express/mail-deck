@@ -128,6 +128,12 @@
     "opt_checking": {
         "message": "Controleren"
     },
+    "opt_instant": {
+        "message": "Nieuwe Gmail-mail meteen tonen"
+    },
+    "opt_instantText": {
+        "message": "Kijkt elke 5 seconden in Gmail terwijl je de computer gebruikt en anders elke 30 seconden."
+    },
     "opt_period": {
         "message": "Op nieuwe mail controleren elke"
     },

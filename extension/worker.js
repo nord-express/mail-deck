@@ -16,6 +16,7 @@ if (typeof importScripts !== 'undefined') {
   self.importScripts('/core/check.js');
   self.importScripts('/core/repeater.js');
   self.importScripts('/core/watch.js');
+  self.importScripts('/core/live.js');
   self.importScripts('/core/remind.js');
   self.importScripts('/core/avatars.js');
 }

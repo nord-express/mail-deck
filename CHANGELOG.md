@@ -3,6 +3,13 @@
 Each version that reaches `main` is released on GitHub with the notes of its section here
 (`.github/workflows/release.yml`), and goes to the Chrome Web Store with `tools/publish.py submit`.
 
+## 1.8.6
+
+Mail Deck 1.8.6 shows new Gmail mail within seconds of its arrival instead of within two minutes.
+
+**New**
+- **New Gmail mail at once.** While you use the computer Mail Deck looks at your Gmail inboxes every 5 seconds, and every 30 seconds while you don't; the icon, the panel and the notification follow as soon as one of them changes. Mail you read or delete elsewhere leaves as fast. A mail that came is shown without waiting for the answers of your other accounts and services. When Gmail refuses to answer, it is asked less often. "Checking" in the settings → "Show new Gmail mail at once" turns it off; the other mail services are checked as often as "Check for new mail every" says, as before.
+
 ## 1.8.5
 
 Mail Deck 1.8.5 finds the right sign-in code in more mail, and lists the mail of the site you're on once.

@@ -128,6 +128,12 @@
   "opt_checking": {
     "message": "チェック"
   },
+  "opt_instant": {
+    "message": "Gmail の新着メールをすぐに表示"
+  },
+  "opt_instantText": {
+    "message": "パソコンの使用中は 5 秒ごと、使っていないときは 30 秒ごとに Gmail を確認します。"
+  },
   "opt_period": {
     "message": "新着メールの確認間隔"
   },

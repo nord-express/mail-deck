@@ -656,7 +656,12 @@ if (typeof importScripts !== 'undefined') {
       chrome.storage.session.set({count: -1});
     }
   };
-  self.checkEmails.execute = async forced => {
+  /*
+   * given: the feeds that changed, by their address, with what they said (core/live.js). Only
+   * they are read; every other account and service stays as the last check left it, so new
+   * mail waits for no other answer.
+   */
+  const run = async (forced, given) => {
     if (navigator.onLine === false) {
       return keep(forced);
     }
@@ -703,19 +708,24 @@ if (typeof importScripts !== 'undefined') {
       return log('[feed]', 'skipped');
     }
 
-    const services = Services.collect(signal, prefs.timeout).catch(e => {
-      log('[services]', 'error', e);
-      return [];
-    });
-
-    // the labels of each place, as the feeds are planned
-    const planned = {};
-    const fdsr = buildFeeds(prefs, slotsOf(await self.checkEmails.getCached()), planned); // requested feeds
+    const last = await self.checkEmails.getCached();
     if (signal.aborted) {
       return log('[feed]', 'skipped');
     }
+    // an account as the last check left it, with nothing new to tell
+    const stand = o => ({network: true, notAuthorized: false, ...(o.href ? {href: o.href} : {}), xml: o.xml, newIDs: [], commit() {}});
+
+    const services = given ? Promise.resolve(last.filter(o => o.xml.service).map(stand)) :
+      Services.collect(signal, prefs.timeout).catch(e => {
+        log('[services]', 'error', e);
+        return [];
+      });
+
+    // the labels of each place, as the feeds are planned
+    const planned = {};
+    const fdsr = buildFeeds(prefs, slotsOf(last), planned); // requested feeds
     // do not reduce the feed list from cookies. It is not reliable
-    const feeds = fdsr.map(feed => new Feed(feed, prefs.timeout, isPrivate));
+    const feeds = given ? [] : fdsr.map(feed => new Feed(feed, prefs.timeout, isPrivate));
 
     // the settings of an account, made when it is seen for the first time; a mailbox of another
     // service remembers which, so it can be signed in to again once it is signed out
@@ -736,9 +746,10 @@ if (typeof importScripts !== 'undefined') {
     try {
       const objs = [];
       let mn = -1; // keep track of the last logged-out account
-      let top = -1; // the last signed-in account
+      const {'accounts.count': known = 0} = await chrome.storage.session.get('accounts.count');
+      let top = given ? known - 1 : -1; // the last signed-in account
       // a feed that answered at all, signed in or not; a signed-out account answers too
-      let answered = false;
+      let answered = Boolean(given);
       // the feeds that did not answer (a timeout, an error), for their last answer
       const failed = [];
       // the places a feed answered at with its mail
@@ -747,9 +758,15 @@ if (typeof importScripts !== 'undefined') {
       // The accounts signed in at the last check, and the one after them, which
       // tells a newly added account, are fetched all at once; the walk below
       // still meets them in order. Past them it fetches one by one as before.
-      const {'accounts.count': known = 0} = await chrome.storage.session.get('accounts.count');
       const early = new Map(feeds.filter(feed => helper.id(feed.href) <= known).map(feed => [feed,
         feed.execute(signal).catch(e => signal.aborted === false && log('[feed]', 'error', e))]));
+      for (const o of given ? last.filter(o => !o.xml.service) : []) {
+        const r = given.has(o.href) && await new Feed(o.href, prefs.timeout, isPrivate)
+          .execute(signal, undefined, given.get(o.href)).catch(e => log('[feed]', 'error', e));
+        const one = r?.xml && !r.notAuthorized ? r : stand(o);
+        meta(one);
+        objs.push(one);
+      }
       for (const feed of feeds) {
         if (mn !== -1) {
           if (helper.id(feed.href) >= mn) { // belongs to a logged-out account
@@ -884,7 +901,6 @@ if (typeof importScripts !== 'undefined') {
       // a feed that did not answer shows what it said last, for a while, unless its account has
       // moved meanwhile: another account answers at its place, or it answers at another place
       if (failed.length) {
-        const last = await self.checkEmails.getCached();
         for (const feed of failed) {
           const old = last.find(o => o.href === feed.href);
           const n = helper.id(feed.href);
@@ -894,7 +910,7 @@ if (typeof importScripts !== 'undefined') {
             continue;
           }
           log('[feed]', 'no answer, the last one stays', feed.href);
-          const r = {network: true, notAuthorized: false, href: feed.href, xml: old.xml, newIDs: [], commit() {}};
+          const r = stand(old);
           meta(r);
           objs.push(r);
           top = Math.max(top, n ?? -1);
@@ -929,6 +945,7 @@ if (typeof importScripts !== 'undefined') {
             self.checkEmails.cached.length = 0;
           }
           context.accounts('logged.out');
+          self.Live?.sync();
         }
         if (forced) {
           self.openLink(prefs.url);
@@ -982,6 +999,10 @@ if (typeof importScripts !== 'undefined') {
       chrome.storage.session.set({
         'cached-objects': simple
       });
+      // the accounts found are watched for new mail from here on
+      if (!given) {
+        self.Live?.sync();
+      }
 
       // save new emails
       for (const o of objs) {
@@ -1243,5 +1264,42 @@ if (typeof importScripts !== 'undefined') {
       console.error(e);
     }
   };
-}
 
+  // the check of every account that runs now
+  let busy = null;
+  self.checkEmails.execute = forced => {
+    const p = run(forced).finally(() => {
+      if (busy === p) {
+        busy = null;
+      }
+    });
+    return busy = p;
+  };
+  /*
+   * Feeds that changed since they were last told: {address: what it said}. A check of every
+   * account goes first, for it would be stopped by this one; one that starts meanwhile takes over
+   * from this. True once they are shown; anything else, and they are told again.
+   */
+  let line = Promise.resolve();
+  self.checkEmails.changed = feeds => {
+    const show = async () => {
+      let last;
+      do {
+        while (busy) {
+          await busy.catch(() => {});
+        }
+        last = await self.checkEmails.getCached();
+      } while (busy);
+      const given = new Map(Object.entries(feeds || {}).filter(([href, text]) =>
+        typeof text === 'string' && last.some(o => o.href === href)));
+      if (given.size === 0) {
+        return false;
+      }
+      const p = run(false, given);
+      const {signal} = self.checkEmails.controller || {};
+      await p;
+      return signal?.aborted === false;
+    };
+    return line = line.then(show, show);
+  };
+}

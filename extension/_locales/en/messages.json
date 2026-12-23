@@ -125,6 +125,12 @@
   "opt_checking": {
     "message": "Checking"
   },
+  "opt_instant": {
+    "message": "Show new Gmail mail at once"
+  },
+  "opt_instantText": {
+    "message": "Looks at Gmail every 5 seconds while you use the computer, every 30 seconds while you don’t."
+  },
   "opt_period": {
     "message": "Check for new mail every"
   },

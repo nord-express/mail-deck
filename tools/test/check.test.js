@@ -957,6 +957,60 @@ const timers = ({local = {}, file}) => {
   return out;
 };
 
+// a feed handed over by the offscreen document (core/live.js), without a check of the others
+const atom = n => `https://mail.google.com/mail/u/${n}/feed/atom`;
+tests.push(
+  ['a feed that changed shows its mail and tells of it, with no request and the other accounts as they were', async () => {
+    const mail = {0: [{id: 'a'}], 1: [{id: 'b'}]};
+    const t = boot({mail});
+    let asked = 0;
+    t.ctx.Services.collect = async () => (asked += 1, [{network: true, notAuthorized: false, newIDs: [], commit() {},
+      xml: {title: 'ann@yahoo.com', label: '', service: 'yahoo', fullcount: 3, modified: new Date().toISOString(),
+        rootLink: 'https://mail.yahoo.com/n', link: 'https://mail.yahoo.com/n', entries: []}}]);
+    await t.run();
+    assert.strictEqual(t.badges.at(-1), 5);
+    const told = t.told.length;
+    const requests = t.requests;
+    mail[1].unshift({id: 'c'});
+    const text = await (await t.ctx.fetch(atom(1))).text();
+    assert.strictEqual(await t.ctx.checkEmails.changed({[atom(1)]: text}), true);
+    await wait(20);
+    assert.strictEqual(t.requests, requests + 1, 'the one request of this test');
+    assert.strictEqual(asked, 1);
+    assert.strictEqual(t.badges.at(-1), 6);
+    assert.strictEqual(t.told.length, told + 1);
+    assert.strictEqual(t.told.at(-1).message, 'Mail c');
+    assert.strictEqual(t.session['accounts.count'], 2);
+    // the same once more: nothing is told twice
+    assert.strictEqual(await t.ctx.checkEmails.changed({[atom(1)]: text}), true);
+    await wait(20);
+    assert.strictEqual(t.told.length, told + 1);
+  }],
+  ['a feed that changed during a check of all waits for it and stops nothing', async () => {
+    const mail = {0: [{id: 'a'}], 1: []};
+    const t = boot({mail});
+    await t.run();
+    let release;
+    t.ctx.Services.collect = () => new Promise(resolve => release = () => resolve([]));
+    const all = t.ctx.checkEmails.execute(false);
+    await wait(20);
+    mail[1].unshift({id: 'c'});
+    const changed = t.ctx.checkEmails.changed({[atom(1)]: await (await t.ctx.fetch(atom(1))).text()});
+    await wait(20);
+    assert.strictEqual(t.badges.at(-1), 1);
+    release();
+    await all;
+    assert.strictEqual(await changed, true);
+    await wait(20);
+    assert.strictEqual(t.badges.at(-1), 2);
+  }],
+  ['a feed no account has is not taken', async () => {
+    const t = boot({mail: {0: []}});
+    await t.run();
+    assert.strictEqual(await t.ctx.checkEmails.changed({[atom(5)]: '<feed></feed>'}), false);
+  }]
+);
+
 tests.push(
   // #7
   ['"right away" checks right away, and an alarm of it runs a check', async () => {

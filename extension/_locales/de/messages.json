@@ -128,6 +128,12 @@
     "opt_checking": {
         "message": "Abruf"
     },
+    "opt_instant": {
+        "message": "Neue Gmail-Mails sofort anzeigen"
+    },
+    "opt_instantText": {
+        "message": "Schaut alle 5 Sekunden in Gmail nach, solange du am Computer bist, sonst alle 30 Sekunden."
+    },
     "opt_period": {
         "message": "Neue Mails abrufen alle"
     },

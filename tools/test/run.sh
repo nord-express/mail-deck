@@ -32,5 +32,6 @@ run 'ChatGPT and OpenRouter sign-ins coming back to the extension in a real Chro
 run 'the settings page in a real Chrome: its type, inbox pictures, provider tiles' node tools/test/settings-chrome.test.js
 run 'panel in headless Chrome' node tools/test/panel.test.js
 run 'the toolbar panel opens without waiting for Google'"'"'s pictures, in a real Chrome' node tools/test/panel-open.test.js
+run 'new mail at once: the watch of the feeds, and a mail on its way to the icon in a real Chrome' node tools/test/instant.test.js
 run 'welcome page: opened on install only; inboxes, pin and panel steps in headless Chrome' node tools/test/welcome.test.js
 exit $status

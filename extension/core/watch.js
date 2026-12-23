@@ -37,8 +37,12 @@
   // Registered at once: the event that wakes a stopped worker reaches only the listeners its
   // first run registers, so the setting is read when the event comes, not before.
   chrome.webRequest.onCompleted.addListener(observe, {
+    // a Gmail page and its calls, not /mail/u/<n>/feed/atom: the extension's own look at the
+    // feeds every few seconds (core/offscreen/pulse.js) would never let the worker sleep
     urls: [
-      '*://mail.google.com/mail/u*',
+      '*://mail.google.com/mail/u/*/',
+      '*://mail.google.com/mail/u/*/?*',
+      '*://mail.google.com/mail/u/*/s/*',
       '*://mail.google.com/sync/u/*/i/s*',
       '*://mail.google.com/mail/logout*'
     ]},
