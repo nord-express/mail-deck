@@ -87,7 +87,15 @@
       secs[0].dispatchEvent(new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: dt, clientY: r.top + 5}));
       await wait(100);
       out.orderBefore = secs.map(s => s.dataset.key);
-      out.orderAfter = [...document.querySelectorAll('#list .section[data-key]')].map(s => s.dataset.key);
+      out.orderAfter = [...document.querySelectorAll('#list .section[data-key], #list .acc[data-key]')].map(s => s.dataset.key);
+      // the mailbox with nothing unread stands under the ones with mail, not dragged among them
+      out.idle = [...document.querySelectorAll('#list .section ~ .rest .boxes .acc')].map(s => s.dataset.key);
+      const box = document.querySelector('#list .rest .acc');
+      const head = document.querySelector('#list .section[data-key]');
+      box.dispatchEvent(new DragEvent('dragstart', {bubbles: true, dataTransfer: new DataTransfer()}));
+      head.dispatchEvent(new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer: new DataTransfer(), clientY: r.top + 5}));
+      out.apart = !document.querySelector('#list .drop-before, #list .drop-after');
+      box.dispatchEvent(new DragEvent('dragend', {bubbles: true}));
       out.orderSaved = window.__set.find(o => o.accountOrder)?.accountOrder || null;
       out.coloursKept = JSON.stringify(colours()) === JSON.stringify(Object.fromEntries(Object.keys(colours()).map(k => [k, coloursBefore[k]])));
 

@@ -1947,7 +1947,11 @@ const openServices = () => {
 // Every mailbox is empty: a way into each of them (the bar above says there is no unread mail).
 // Four and more stand in two columns where the panel is wide enough. A line shows who it is and
 // nothing else until the pointer or the keys are on it.
-const caughtUp = objs => h('div', {class: 'caught-up' + (objs.length > 3 ? ' many' : '')},
+// Under mailboxes with mail (rest) the others stand the same way, quieter.
+const caughtUp = (objs, rest = false) => h('div', {
+  'class': 'caught-up' + (rest ? ' rest' : '') + (objs.length > (rest ? 1 : 3) ? ' many' : ''),
+  ...(rest ? {'role': 'group', 'aria-label': t('noNewMail')} : {})
+},
   h('div', {class: 'boxes'}, objs.map(o => h('div', {
     'class': 'acc',
     'style': `--c:${o.color}`,
@@ -2127,7 +2131,11 @@ const renderList = objs => {
     ...shown.map(o => section(o, keep)).filter(s => s.querySelector('.row'))
   ].filter(Boolean) : state.booting ? [skeleton()] : [
     top.length > 0 && siteBlock(state.site, top),
-    ...(!objs.length ? [signIn()] : objs.some(o => o.xml.fullcount) ? shown.map(o => section(o, null, lifted)) : [caughtUp(objs)]),
+    ...(!objs.length ? [signIn()] : !objs.some(o => o.xml.fullcount) ? [caughtUp(objs)] :
+      state.only ? shown.map(o => section(o, null, lifted)) : [
+        ...shown.filter(o => o.xml.fullcount).map(o => section(o, null, lifted)),
+        shown.some(o => !o.xml.fullcount) && caughtUp(shown.filter(o => !o.xml.fullcount), true)
+      ]),
     !state.only && signedOut(),
     // one line of the kind at a time: pinning the button comes first
     objs.length > 0 && (pinHint() || rateLine()),
@@ -2151,16 +2159,20 @@ const renderList = objs => {
 };
 
 /* the mailboxes change places by dragging their line */
+// a mailbox's line or section; a button's data-key is its shortcut
+const MAILBOX = '.section[data-key], .acc[data-key]';
 {
   const list = $('list');
   const clear = () => list.querySelectorAll('.drop-before, .drop-after, .dragging')
     .forEach(el => el.classList.remove('drop-before', 'drop-after', 'dragging'));
   const over = ev => {
-    const el = ev.target.closest?.('[data-key]');
-    return el && state.drag && el.dataset.key !== state.drag ? el : null;
+    const el = ev.target.closest?.(MAILBOX);
+    // mailboxes with mail and those without stand apart: each changes places among its own
+    const from = list.querySelector('.dragging');
+    return el && state.drag && el.dataset.key !== state.drag && (!from || !el.closest('.boxes') === !from.closest('.boxes')) ? el : null;
   };
   list.addEventListener('dragstart', ev => {
-    const el = ev.target.closest?.('[data-key]');
+    const el = ev.target.closest?.(MAILBOX);
     if (!el) {
       return;
     }
@@ -4674,9 +4686,14 @@ const run = async turn => {
 /* keyboard: layout independent, so it works with the Russian layout too */
 // Alt+↑/↓ moves the mailbox of the focused line, the keyboard's way to drag it
 const moveMailbox = (key, step) => {
-  const keys = view().map(accountName);
+  const objs = view();
+  const keys = objs.map(accountName);
   const i = keys.indexOf(key);
-  const j = i + step;
+  // the next one of its kind: those with mail stand apart from those without
+  let j = i + step;
+  while (objs[i] && objs[j] && !objs[j].xml.fullcount !== !objs[i].xml.fullcount) {
+    j += step;
+  }
   if (i === -1 || j < 0 || j >= keys.length) {
     return;
   }
@@ -4705,7 +4722,7 @@ const onKey = ev => {
     return;
   }
   if (ev.altKey && !ev.metaKey && !ev.ctrlKey && (ev.code === 'ArrowUp' || ev.code === 'ArrowDown') && !state.reading) {
-    const key = document.activeElement?.closest?.('[data-key]')?.dataset.key;
+    const key = document.activeElement?.closest?.(MAILBOX)?.dataset.key;
     if (key) {
       ev.preventDefault();
       moveMailbox(key, ev.code === 'ArrowUp' ? -1 : 1);

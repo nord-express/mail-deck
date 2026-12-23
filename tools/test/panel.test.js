@@ -110,6 +110,7 @@ const checks = {
       r.menuItems >= 3 && ['account', 'from', 'link', 'open', 'title', 'until'].every(k => r.reminder?.includes(k)) && r.reminderAccount === 'evgeny@example.com',
     'a dragged mailbox moves, the order is saved': r.orderAfter?.[0] === r.orderBefore?.[1] && JSON.stringify(r.orderSaved) === JSON.stringify(r.orderAfter),
     'every mailbox keeps its colour when moved': r.coloursKept,
+    'a mailbox with nothing unread stands under the ones with mail and is not dragged among them': JSON.stringify(r.idle) === '["old@example.org"]' && r.apart,
     'the reader shows the whole thread, newest open': r.thread?.messages === 3 && r.thread.lastOpen && r.thread.olderClosed && r.thread.to,
     'an attachment becomes a chip, Gmail\'s table goes': r.thread?.chips >= 1 && r.thread.attTableGone,
     'Google\'s redirect is taken off links': r.thread?.redirectUnwrapped,
